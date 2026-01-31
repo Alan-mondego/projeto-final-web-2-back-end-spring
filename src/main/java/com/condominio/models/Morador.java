@@ -20,13 +20,15 @@ public class Morador {
     @Column(nullable = false, unique = true)
     private String cpf;
 
+    @Column(nullable = false)
     private String telefone;
 
-    @Column(name = "data_nascimento")
+    @Column(nullable = false ,
+            name = "data_nascimento")
     private LocalDate dataNascimento;
 
     @ManyToOne
-    @JoinColumn(name = "apartamento_id")
+    @JoinColumn(nullable = false,  name = "apartamento_id")
     private Apartamento apartamento;
 
     @OneToMany(mappedBy = "morador", cascade = CascadeType.ALL)
@@ -39,7 +41,7 @@ public class Morador {
 
     public Morador() {}
 
-    // Getters e Setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

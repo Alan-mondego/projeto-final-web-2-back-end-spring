@@ -9,5 +9,5 @@ public interface SindicoService {
     Sindico buscarPorId(Long id);
     Sindico atualizar(Long id, Sindico sindico);
     void deletar(Long id);
-    void aprovarCadastro(Long idUsuario);
+    void aprovarCadastro(String token);
 }

@@ -59,9 +59,12 @@ public class Usuario implements UserDetails {
     @Override public boolean isAccountNonExpired() { return true; }
     @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return true; }
+    @Override public boolean isEnabled() {
 
-    // Getters e Setters
+        return this.status == StatusUsuario.ATIVO;
+    }
+
+    
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getEmail() { return email; }
@@ -74,7 +77,7 @@ public class Usuario implements UserDetails {
     public void setStatus(StatusUsuario status) { this.status = status; }
     public boolean isAtivo() { return this.status == StatusUsuario.ATIVO; }
 
-    // Getters e Setters dos Novos Campos
+
     public String getResetToken() { return resetToken; }
     public void setResetToken(String resetToken) { this.resetToken = resetToken; }
     public LocalDateTime getTokenExpiracao() { return tokenExpiracao; }

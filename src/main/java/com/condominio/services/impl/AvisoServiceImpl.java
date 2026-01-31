@@ -36,36 +36,76 @@ public class AvisoServiceImpl implements AvisoService {
         aviso.setTitulo(dto.titulo());
         aviso.setDescricao(dto.descricao());
         aviso.setDataCriacao(LocalDate.now());
+        aviso.setGerouMulta(false);
 
         if (dto.moradorId() != null) {
             Morador morador = moradorService.buscarPorId(dto.moradorId());
             aviso.setMorador(morador);
-
             Aviso salvo = avisoRepository.save(aviso);
 
 
-            long qtdAvisos = avisoRepository.countByMoradorId(morador.getId());
-            if (qtdAvisos > 0 && qtdAvisos % 3 == 0) {
-                System.out.println("Gerando Multa Automática para: " + morador.getNome());
+            long qtdPendentes = avisoRepository.countByMoradorIdAndGerouMultaFalse(morador.getId());
+
+
+            if (qtdPendentes >= 3) {
+                System.out.println(" 3 Avisos atingidos! Gerando multa e zerando contagem...");
+
+                // A. Gera a Multa
                 Multa multaAuto = new Multa();
-                multaAuto.setMotivo("Multa Automática por excesso de advertências (" + qtdAvisos + "ª ocorrência).");
+                multaAuto.setMotivo("Multa Automática por acúmulo de 3 advertências.");
                 multaAuto.setValor(new BigDecimal("150.00"));
                 multaService.aplicarMulta(multaAuto, morador.getId());
+
+
+                List<Aviso> avisosParaZerar = avisoRepository.findByMoradorIdAndGerouMultaFalse(morador.getId());
+                for (Aviso a : avisosParaZerar) {
+                    a.setGerouMulta(true);
+                    avisoRepository.save(a);
+                }
             }
+
             return salvo;
         }
+
         return avisoRepository.save(aviso);
     }
 
     @Override
+    public List<Aviso> listarAtivosDoMorador(Long moradorId) {
+
+        return avisoRepository.findByMoradorIdAndLidoFalse(moradorId);
+    }
+
+    @Override
+    public List<Aviso> listarHistoricoDoMorador(Long moradorId) {
+
+        return avisoRepository.findByMoradorIdAndLidoTrue(moradorId);
+    }
+
+    @Override
+    public void marcarComoLido(Long id) {
+        Aviso aviso = avisoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Aviso não encontrado"));
+        aviso.setLido(true);
+        avisoRepository.save(aviso);
+    }
+
+    @Override
     public List<Aviso> listarTodos() {
+
         return avisoRepository.findAll();
     }
 
     @Override
-    public List<Aviso> listarAtivos() {
+    public List<Aviso> buscarPorMorador(Long moradorId) {
 
-        return avisoRepository.findAll();
+        List<Aviso> pessoais = avisoRepository.findByMoradorId(moradorId);
+        List<Aviso> gerais = avisoRepository.findByMoradorIsNull();
+
+        List<Aviso> todos = new ArrayList<>();
+        todos.addAll(pessoais);
+        todos.addAll(gerais);
+        return todos;
     }
 
     @Override
@@ -80,16 +120,5 @@ public class AvisoServiceImpl implements AvisoService {
             throw new RuntimeException("Aviso não encontrado para deletar");
         }
         avisoRepository.deleteById(id);
-    }
-
-    @Override
-    public List<Aviso> buscarPorMorador(Long moradorId) {
-        List<Aviso> pessoais = avisoRepository.findByMoradorId(moradorId);
-        List<Aviso> gerais = avisoRepository.findByMoradorIsNull();
-
-        List<Aviso> todos = new ArrayList<>();
-        todos.addAll(pessoais);
-        todos.addAll(gerais);
-        return todos;
     }
 }

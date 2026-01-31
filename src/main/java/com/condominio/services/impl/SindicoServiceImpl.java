@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -43,26 +44,30 @@ public class SindicoServiceImpl implements SindicoService {
             throw new RuntimeException("Erro: O e-mail " + usuario.getEmail() + " já está cadastrado no sistema.");
         }
 
-
         usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
         usuario.setRole(Role.SINDICO);
         usuario.setStatus(StatusUsuario.AGUARDANDO_APROVACAO);
 
+        String token = java.util.UUID.randomUUID().toString();
+        usuario.setResetToken(token);
+        usuario.setTokenExpiracao(LocalDateTime.now().plusHours(24));
+
         Sindico salvo = sindicoRepository.save(sindico);
 
         try {
+
             emailService.notificarSolicitacaoAcesso(
                     salvo.getNome(),
                     usuario.getEmail(),
-                    usuario.getId()
+                    token
             );
         } catch (Exception e) {
             System.err.println("Erro ao enviar e-mail: " + e.getMessage());
+
         }
 
         return salvo;
     }
-
 
     @Override
     public List<Sindico> listarTodos() {
@@ -96,14 +101,26 @@ public class SindicoServiceImpl implements SindicoService {
         sindicoRepository.deleteById(id);
     }
 
-    @Override
-    public void aprovarCadastro(Long idUsuario) {
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado para aprovação"));
+    @Transactional
+    public void aprovarCadastro(String token) {
+
+        Usuario usuario = usuarioRepository.findByResetToken(token)
+                .orElseThrow(() -> new RuntimeException("Link inválido ou expirado."));
+
+
+        if (usuario.getTokenExpiracao() != null &&
+                usuario.getTokenExpiracao().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Link expirado.");
+        }
+
 
         usuario.setStatus(StatusUsuario.ATIVO);
-        usuarioRepository.save(usuario);
 
-        emailService.notificarAprovacao(usuario.getEmail());
+
+        usuario.setResetToken(null);
+        usuario.setTokenExpiracao(null);
+
+        usuarioRepository.save(usuario);
     }
+
 }

@@ -1,6 +1,7 @@
 package com.condominio.controller;
 import com.condominio.models.StatusUsuario;
 import com.condominio.services.EmailService;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.condominio.dto.SindicoDTO;
 import com.condominio.models.Role;
@@ -35,17 +36,12 @@ public class SindicoController {
         sindico.setDataInicio(dto.dataInicio());
         sindico.setDataFim(dto.dataFim());
 
-
-
         Usuario usuario = new Usuario(dto.email(), dto.senha(), Role.SINDICO);
 
-        usuario.setStatus(StatusUsuario.AGUARDANDO_APROVACAO);
+
         sindico.setUsuario(usuario);
 
-        // O método salvar do Service já tem a lógica de criptografia dentro dele
         Sindico salvo = sindicoService.salvar(sindico);
-
-        emailService.notificarSolicitacaoAcesso(salvo.getNome(), dto.email(), salvo.getUsuario().getId());
 
         URI uri = uriBuilder.path("/sindicos/{id}").buildAndExpand(salvo.getId()).toUri();
         return ResponseEntity.created(uri).body(salvo);
@@ -77,9 +73,9 @@ public class SindicoController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/aprovar/{idUsuario}")
-    public ResponseEntity<String> aprovarSindico(@PathVariable Long idUsuario) {
-        sindicoService.aprovarCadastro(idUsuario);
+    @GetMapping("/aprovar")
+    public ResponseEntity<String> aprovarSindico(@RequestParam String token) {
+        sindicoService.aprovarCadastro(token);
         return ResponseEntity.ok("<h1>Sucesso!</h1><p>O cadastro do síndico foi aprovado e ele já pode fazer login.</p>");
     }
 }

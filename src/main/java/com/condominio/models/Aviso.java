@@ -11,14 +11,31 @@ public class Aviso {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String titulo;
-    private String descricao;
-    private LocalDate dataCriacao = LocalDate.now();
 
+    @Column(nullable = false)
+    private String descricao;
+
+    @Column(nullable = false)
+    private LocalDate dataCriacao = LocalDate.now();
+    @Column(nullable = false)
+    private boolean lido = false;
 
     @ManyToOne
-    @JoinColumn(name = "morador_id")
+    @JoinColumn(name = "morador_id",nullable = false)
     private Morador morador;
+
+    private boolean gerouMulta = false;
+
+
+    public boolean isGerouMulta() {
+        return gerouMulta;
+    }
+
+    public void setGerouMulta(boolean gerouMulta) {
+        this.gerouMulta = gerouMulta;
+    }
 
     // Getters e Setters
     public Long getId() { return id; }
@@ -31,4 +48,7 @@ public class Aviso {
     public void setDataCriacao(LocalDate dataCriacao) { this.dataCriacao = dataCriacao; }
     public Morador getMorador() { return morador; }
     public void setMorador(Morador morador) { this.morador = morador; }
+
+    public boolean isLido() { return lido; }
+    public void setLido(boolean lido) { this.lido = lido; }
 }

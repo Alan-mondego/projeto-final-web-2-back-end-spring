@@ -5,13 +5,16 @@ import com.condominio.models.Aviso;
 import java.util.List;
 
 public interface AvisoService {
-    Aviso cadastrar(AvisoDTO dto); // Recebe DTO
+    Aviso cadastrar(AvisoDTO dto);
+
+
+    List<Aviso> listarAtivosDoMorador(Long moradorId);
+    List<Aviso> listarHistoricoDoMorador(Long moradorId);
+    void marcarComoLido(Long id);
+
 
     List<Aviso> listarTodos();
-    List<Aviso> listarAtivos();
-
+    List<Aviso> buscarPorMorador(Long moradorId); // Corrigido typo 'moradoId'
     Aviso buscarPorId(Long id);
     void deletar(Long id);
-
-    List<Aviso> buscarPorMorador(Long moradorId);
 }

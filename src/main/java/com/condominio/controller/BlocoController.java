@@ -3,6 +3,7 @@ package com.condominio.controller;
 import com.condominio.dto.BlocoDTO;
 import com.condominio.models.Bloco;
 import com.condominio.services.BlocoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +18,9 @@ public class BlocoController {
 
     @Autowired
     private BlocoService blocoService;
-
+@Valid
     @PostMapping
-    public ResponseEntity<Bloco> cadastrar(@RequestBody BlocoDTO dto, UriComponentsBuilder uriBuilder) {
+    public ResponseEntity<Bloco> cadastrar(@RequestBody @Valid BlocoDTO dto, UriComponentsBuilder uriBuilder) {
         Bloco bloco = new Bloco();
         bloco.setLetra(dto.letra());
         bloco.setDescricao(dto.descricao());

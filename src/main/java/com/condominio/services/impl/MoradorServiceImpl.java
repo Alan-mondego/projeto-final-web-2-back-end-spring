@@ -65,7 +65,7 @@ public class MoradorServiceImpl implements MoradorService {
     public void deletar(Long id) {
         Morador morador = buscarPorId(id);
 
-        // Libera o apartamento ao deletar o morador
+
         if (morador.getApartamento() != null) {
             Apartamento ap = morador.getApartamento();
             ap.setOcupado(false);

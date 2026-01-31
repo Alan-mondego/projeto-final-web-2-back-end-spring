@@ -16,6 +16,7 @@ public class Bloco {
     @Column(nullable = false, unique = true, length = 2)
     private String letra;
 
+    @Column(nullable = false)
     private String descricao;
     @JsonIgnore
     @OneToMany(mappedBy = "bloco", cascade = CascadeType.ALL)

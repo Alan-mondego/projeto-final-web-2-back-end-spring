@@ -8,6 +8,7 @@ import com.condominio.services.MultaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -60,4 +61,34 @@ public class MultaServiceImpl implements MultaService {
         multa.setDataPagamento(LocalDate.now());
         return multaRepository.save(multa);
     }
+
+
+
+@Override
+public byte[] exportarRelatorioMultas() {
+    List<Multa> multas = multaRepository.findAll();
+    StringBuilder csv = new StringBuilder();
+    
+
+    csv.append("\uFEFF");
+    csv.append("ID;Morador;Bloco/Apto;Motivo;Valor;Data Aplicacao;Status;Data Pagamento\n");
+    
+    for (Multa m : multas) {
+        String status = (m.getDataPagamento() != null) ? "PAGO" : "PENDENTE";
+        String dataPag = (m.getDataPagamento() != null) ? m.getDataPagamento().toString() : "-";
+        String moradorNome = (m.getMorador() != null) ? m.getMorador().getNome() : "Sem Morador";
+        
+    
+        csv.append(m.getId()).append(";")
+           .append(moradorNome).append(";")
+           .append("Verificar").append(";")
+           .append(m.getMotivo()).append(";")
+           .append(m.getValor()).append(";")
+           .append(m.getDataAplicacao()).append(";")
+           .append(status).append(";")
+           .append(dataPag).append("\n");
+    }
+    
+    return csv.toString().getBytes(StandardCharsets.UTF_8);
+}
 }

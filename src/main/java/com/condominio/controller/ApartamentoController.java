@@ -24,7 +24,7 @@ public class ApartamentoController {
     private ApartamentoService apartamentoService;
 
     @PostMapping
-    public ResponseEntity<Apartamento> cadastrar(@RequestBody ApartamentoDTO dto, UriComponentsBuilder uriBuilder) {
+    public ResponseEntity<Apartamento> cadastrar(@RequestBody @Valid ApartamentoDTO dto, UriComponentsBuilder uriBuilder) {
         Apartamento apartamento = new Apartamento();
         apartamento.setNumero(dto.numero());
         apartamento.setAndar(dto.andar());
@@ -60,7 +60,7 @@ public class ApartamentoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Apartamento> atualizar(@PathVariable Long id, @RequestBody ApartamentoDTO dto) {
+    public ResponseEntity<Apartamento> atualizar(@PathVariable Long id, @RequestBody @Valid ApartamentoDTO dto) {
         Apartamento apartamento = new Apartamento();
         apartamento.setNumero(dto.numero());
         apartamento.setAndar(dto.andar());

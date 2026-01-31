@@ -1,6 +1,7 @@
 package com.condominio.controller;
 
 import com.condominio.dto.AuthenticationDTO;
+import com.condominio.dto.EsqueciSenhaDTO;
 import com.condominio.dto.LoginResponseDTO;
 import com.condominio.models.Role;
 import com.condominio.models.Usuario;
@@ -62,9 +63,9 @@ public class AuthController {
 
 
     @PostMapping("/esqueci-senha")
-    public ResponseEntity<Void> esqueciSenha(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<Void> esqueciSenha(@RequestBody @Valid EsqueciSenhaDTO dto) {
 
-        authService.solicitarRecuperacaoSenha(payload.get("email"));
+        authService.solicitarRecuperacaoSenha(dto.email());
         return ResponseEntity.ok().build();
     }
 

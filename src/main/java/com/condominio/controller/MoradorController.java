@@ -27,7 +27,7 @@ public class MoradorController {
     private MoradorService moradorService;
 
     @Autowired
-    private MoradorRepository moradorRepository; // Injetado para fazer a verificação
+    private MoradorRepository moradorRepository;
 
     @Autowired
     private ApartamentoService apartamentoService;

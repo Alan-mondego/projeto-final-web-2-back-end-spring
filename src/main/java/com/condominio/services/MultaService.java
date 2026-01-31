@@ -9,4 +9,5 @@ public interface MultaService {
     Multa pagarMulta(Long id);
     List<Multa> buscarPorMorador(Long moradorId);
     List<Multa> listarTodas();
+    byte[] exportarRelatorioMultas();
 }

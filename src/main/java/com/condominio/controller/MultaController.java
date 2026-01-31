@@ -7,6 +7,7 @@ import com.condominio.services.MoradorService;
 import com.condominio.services.MultaService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -60,4 +61,15 @@ public class MultaController {
     public ResponseEntity<Multa> registrarPagamento(@PathVariable Long id) {
         return ResponseEntity.ok(multaService.pagarMulta(id));
     }
+    
+
+@GetMapping("/exportar")
+public ResponseEntity<byte[]> exportarRelatorio() {
+    byte[] dados = multaService.exportarRelatorioMultas();
+    
+    return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=multas.csv")
+            .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+            .body(dados);
+}
 }

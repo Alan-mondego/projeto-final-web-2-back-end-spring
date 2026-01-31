@@ -26,11 +26,13 @@ public class EmailServiceImpl implements EmailService {
     @Value("${condominio.mail.admin}")
     private String adminEmail;
 
+
     @Override
-    public void notificarSolicitacaoAcesso(String nome, String emailSolicitante, Long idUsuario) {
+    public void notificarSolicitacaoAcesso(String nome, String emailSolicitante, String token) {
         String assunto = "Nova Solicitação de Acesso: " + nome;
 
-        String linkAprovacao = "http://localhost:8081/sindicos/aprovar/" + idUsuario;
+
+        String linkAprovacao = "http://localhost:8081/sindicos/aprovar?token=" + token;
 
         String mensagem = String.format(
                 "O usuário %s (%s) solicitou cadastro como SÍNDICO.\n\n" +

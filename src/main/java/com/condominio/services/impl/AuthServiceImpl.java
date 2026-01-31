@@ -1,7 +1,7 @@
 package com.condominio.services.impl;
 
 import com.condominio.config.TokenService;
-import com.condominio.dto.LoginDTO;
+import com.condominio.dto.AuthenticationDTO;
 import com.condominio.dto.TokenDTO;
 import com.condominio.models.Role;
 import com.condominio.models.StatusUsuario;
@@ -44,7 +44,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public TokenDTO login(LoginDTO dados) {
+    public TokenDTO login(AuthenticationDTO dados) {
         Usuario usuario = usuarioRepository.findByEmail(dados.email())
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
@@ -70,7 +70,7 @@ public class AuthServiceImpl implements AuthService {
         return new TokenDTO(token, usuario.getId(), nome, usuario.getRole().toString());
     }
 
-    // --- Implementação da Recuperação de Senha ---
+
 
     @Override
     public void solicitarRecuperacaoSenha(String email) {
@@ -79,12 +79,12 @@ public class AuthServiceImpl implements AuthService {
 
         String token = UUID.randomUUID().toString();
 
-        // Token válido por 30 minutos
+
         usuario.setResetToken(token);
         usuario.setTokenExpiracao(LocalDateTime.now().plusMinutes(30));
         usuarioRepository.save(usuario);
 
-        // Envia o e-mail (certifique-se que o EmailService tem esse método)
+
         emailService.enviarEmailRecuperacao(email, token);
     }
 
