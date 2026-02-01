@@ -14,10 +14,16 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
+import java.util.Map;
+
+import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @RestController
 @RequestMapping("/moradores")
@@ -85,18 +91,27 @@ public class MoradorController {
     }
 
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Morador> atualizar(@PathVariable Long id, @RequestBody MoradorDTO dto) {
-        Morador moradorAtualizado = new Morador();
-        moradorAtualizado.setNome(dto.nome());
-        moradorAtualizado.setTelefone(dto.telefone());
-        if (dto.apartamentoId() != null) {
-            Apartamento ap = apartamentoService.buscarPorId(dto.apartamentoId());
-            moradorAtualizado.setApartamento(ap);
-        }
-        return ResponseEntity.ok(moradorService.atualizar(id, moradorAtualizado));
-    }
 
+
+    @PatchMapping("/senha")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> atualizarSenha(@AuthenticationPrincipal UserDetails userDetails, @RequestBody Map<String, String> payload) {
+
+
+        Long usuarioId =((Usuario) userDetails).getId();
+        Morador morador = moradorRepository.findByUsuarioId(usuarioId).orElseThrow(() ->new RuntimeException("Morador não encontrado"));
+        String senhaAtual = payload.get("senhaAtual");
+        String novaSenha = payload.get("novaSenha");
+        try {
+
+            moradorService.atualizarSenha(morador.getId(), senhaAtual, novaSenha);
+            return ResponseEntity.noContent().build();
+
+        } catch (IllegalArgumentException e) {
+            // Se a senha atual estiver errada, retornamos Erro 400 (Bad Request)
+            return ResponseEntity.status(400).body("Dados inválidos");
+        }
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         moradorService.deletar(id);

@@ -1,5 +1,6 @@
 package com.condominio.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,5 +23,7 @@ public record MoradorDTO(
         @NotNull(message = "A data de nascimento é obrigatória")
         LocalDate dataNascimento,
         @NotNull(message = "O ID do apartamento é obrigatório")
-        Long apartamentoId
+        Long apartamentoId,
+        @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+        String senha
 ) {}

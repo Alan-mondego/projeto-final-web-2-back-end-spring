@@ -7,6 +7,7 @@ import com.condominio.models.StatusUsuario;
 import com.condominio.models.Usuario;
 import com.condominio.models.repository.ApartamentoRepository;
 import com.condominio.models.repository.MoradorRepository;
+import com.condominio.models.repository.UsuarioRepository;
 import com.condominio.services.MoradorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,6 +27,8 @@ public class MoradorServiceImpl implements MoradorService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     @Override
     @Transactional
@@ -86,15 +89,23 @@ public class MoradorServiceImpl implements MoradorService {
                 .orElseThrow(() -> new RuntimeException("Morador não encontrado. ID: " + id));
     }
 
+
     @Override
-    public Morador atualizar(Long id, Morador moradorAtualizado) {
-        Morador moradorExistente = buscarPorId(id);
+    @Transactional
+    public void atualizarSenha(Long id, String senhaAtual, String novaSenha) {
+        Morador morador = moradorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Morador não encontrado"));
+
+        Usuario usuario = morador.getUsuario();
 
 
-        moradorExistente.setNome(moradorAtualizado.getNome());
-        moradorExistente.setTelefone(moradorAtualizado.getTelefone());
+        if (!passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
+            throw new IllegalArgumentException("A senha atual está incorreta.");
+        }
 
-        return moradorRepository.save(moradorExistente);
+
+        usuario.setSenha(passwordEncoder.encode(novaSenha));
+        usuarioRepository.save(usuario);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.condominio.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,7 +19,7 @@ public class Usuario implements UserDetails {
 
     @Column(unique = true, nullable = false)
     private String email;
-
+    @JsonIgnore
     @Column(nullable = false)
     private String senha;
 

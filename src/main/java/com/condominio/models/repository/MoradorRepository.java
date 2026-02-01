@@ -15,4 +15,6 @@ public interface MoradorRepository extends JpaRepository<Morador, Long> {
 
 
     boolean existsByApartamentoId(Long apartamentoId);
+
+    Optional<Morador> findByUsuarioId(Long usuarioId);
 }

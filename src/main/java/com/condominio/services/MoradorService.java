@@ -7,7 +7,7 @@ public interface MoradorService {
     Morador salvar(Morador morador);
     List<Morador> listarTodos();
     Morador buscarPorId(Long id);
-    Morador atualizar(Long id, Morador moradorAtualizado);
+    void atualizarSenha(Long id, String senhaAtual, String novaSenha);
     void deletar(Long id);
     Morador buscarPorCpf(String cpf);
 }
