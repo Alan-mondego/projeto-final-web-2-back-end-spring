@@ -65,8 +65,6 @@ public class ApartamentoController {
         apartamento.setNumero(dto.numero());
         apartamento.setAndar(dto.andar());
 
-
-
         return ResponseEntity.ok(apartamentoService.atualizar(id, apartamento));
     }
 

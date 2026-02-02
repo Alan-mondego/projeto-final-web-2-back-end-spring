@@ -37,7 +37,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/sindicos").permitAll()
                         .requestMatchers(HttpMethod.GET, "/sindicos/aprovar/**").permitAll()
 
-
                         .requestMatchers(HttpMethod.POST, "/auth/esqueci-senha").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/redefinir-senha").permitAll()
 
