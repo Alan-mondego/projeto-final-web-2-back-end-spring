@@ -7,6 +7,7 @@ import com.condominio.models.Role;
 import com.condominio.models.Usuario;
 import com.condominio.models.repository.MoradorRepository;
 import com.condominio.config.TokenService;
+import com.condominio.models.repository.SindicoRepository;
 import com.condominio.services.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private SindicoRepository sindicoRepository;
+
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthenticationDTO data) {
         var usernamePassword = new UsernamePasswordAuthenticationToken(data.email(), data.senha());
@@ -45,18 +49,28 @@ public class AuthController {
         Usuario usuario = (Usuario) auth.getPrincipal();
 
         Long idParaRetornar = usuario.getId();
+        String nome = usuario.getEmail();
 
         if (usuario.getRole() == Role.MORADOR) {
             var moradorOpt = moradorRepository.findByUsuario(usuario);
             if (moradorOpt.isPresent()) {
                 idParaRetornar = moradorOpt.get().getId();
+                nome = moradorOpt.get().getNome();
+            }
+        }else if (usuario.getRole()== Role.SINDICO){
+            var sindicoOpt = sindicoRepository.findByUsuario(usuario);
+            if(sindicoOpt.isPresent()){
+                idParaRetornar = sindicoOpt.get().getId();
+                nome = sindicoOpt.get().getNome();
             }
         }
+
 
         return ResponseEntity.ok(new LoginResponseDTO(
                 token,
                 idParaRetornar,
-                usuario.getEmail(),
+                nome,
+
                 usuario.getRole()
         ));
     }
