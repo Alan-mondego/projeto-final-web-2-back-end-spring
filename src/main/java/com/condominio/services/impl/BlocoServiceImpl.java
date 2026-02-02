@@ -1,5 +1,6 @@
 package com.condominio.services.impl;
 
+import com.condominio.infra.exception.RegraDeNegocioException; // Importante
 import com.condominio.models.Bloco;
 import com.condominio.models.repository.BlocoRepository;
 import com.condominio.services.BlocoService;
@@ -17,6 +18,14 @@ public class BlocoServiceImpl implements BlocoService {
     @Override
     public Bloco salvar(Bloco bloco) {
 
+        if (blocoRepository.findByLetra(bloco.getLetra()).isPresent()) {
+            throw new RegraDeNegocioException(
+                    "BLOCO_DUPLICADO",
+                    "Já existe um bloco cadastrado com a letra " + bloco.getLetra(),
+                    "letra"
+            );
+        }
+
         return blocoRepository.save(bloco);
     }
 
@@ -28,6 +37,10 @@ public class BlocoServiceImpl implements BlocoService {
     @Override
     public Bloco buscarPorId(Long id) {
         return blocoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Bloco não encontrado com ID: " + id));
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        "BLOCO_NAO_ENCONTRADO",
+                        "Bloco não encontrado com ID: " + id,
+                        "id"
+                ));
     }
 }

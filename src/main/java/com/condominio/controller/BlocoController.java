@@ -18,7 +18,7 @@ public class BlocoController {
 
     @Autowired
     private BlocoService blocoService;
-@Valid
+    @Valid
     @PostMapping
     public ResponseEntity<Bloco> cadastrar(@RequestBody @Valid BlocoDTO dto, UriComponentsBuilder uriBuilder) {
         Bloco bloco = new Bloco();

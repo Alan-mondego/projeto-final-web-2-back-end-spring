@@ -1,6 +1,7 @@
 package com.condominio.services.impl;
 
 import com.condominio.dto.AvisoDTO;
+import com.condominio.infra.exception.RegraDeNegocioException;
 import com.condominio.models.Aviso;
 import com.condominio.models.Morador;
 import com.condominio.models.Multa;
@@ -32,72 +33,75 @@ public class AvisoServiceImpl implements AvisoService {
     @Override
     @Transactional
     public Aviso cadastrar(AvisoDTO dto) {
+        // Validação manual de ID removida conforme solicitado.
+        // O foco aqui é apenas a criação do aviso e a regra da multa.
+
         Aviso aviso = new Aviso();
         aviso.setTitulo(dto.titulo());
         aviso.setDescricao(dto.descricao());
         aviso.setDataCriacao(LocalDate.now());
         aviso.setGerouMulta(false);
 
-        if (dto.moradorId() != null) {
-            Morador morador = moradorService.buscarPorId(dto.moradorId());
-            aviso.setMorador(morador);
-            Aviso salvo = avisoRepository.save(aviso);
+        // Busca o morador para vincular (Service do Morador já trata se não achar)
+        Morador morador = moradorService.buscarPorId(dto.moradorId());
+        aviso.setMorador(morador);
 
+        Aviso salvo = avisoRepository.save(aviso);
 
-            long qtdPendentes = avisoRepository.countByMoradorIdAndGerouMultaFalse(morador.getId());
+        // --- Regra de Negócio: 3 Avisos geram Multa ---
+        long qtdPendentes = avisoRepository.countByMoradorIdAndGerouMultaFalse(morador.getId());
 
+        if (qtdPendentes >= 3) {
+            System.out.println("Limite de 3 avisos atingido. Gerando multa automática...");
 
-            if (qtdPendentes >= 3) {
-                System.out.println(" 3 Avisos atingidos! Gerando multa e zerando contagem...");
+            // 1. Gera a Multa
+            Multa multaAuto = new Multa();
+            multaAuto.setMotivo("Multa Automática por acúmulo de 3 advertências.");
+            multaAuto.setValor(new BigDecimal("150.00"));
+            multaService.aplicarMulta(multaAuto, morador.getId());
 
-                // A. Gera a Multa
-                Multa multaAuto = new Multa();
-                multaAuto.setMotivo("Multa Automática por acúmulo de 3 advertências.");
-                multaAuto.setValor(new BigDecimal("150.00"));
-                multaService.aplicarMulta(multaAuto, morador.getId());
-
-
-                List<Aviso> avisosParaZerar = avisoRepository.findByMoradorIdAndGerouMultaFalse(morador.getId());
-                for (Aviso a : avisosParaZerar) {
-                    a.setGerouMulta(true);
-                    avisoRepository.save(a);
-                }
+            // 2. Marca os avisos antigos como "já geraram multa" para reiniciar contagem
+            List<Aviso> avisosParaZerar = avisoRepository.findByMoradorIdAndGerouMultaFalse(morador.getId());
+            for (Aviso a : avisosParaZerar) {
+                a.setGerouMulta(true);
+                avisoRepository.save(a);
             }
-
-            return salvo;
         }
 
-        return avisoRepository.save(aviso);
+        return salvo;
     }
 
     @Override
     public List<Aviso> listarAtivosDoMorador(Long moradorId) {
-
         return avisoRepository.findByMoradorIdAndLidoFalse(moradorId);
     }
 
     @Override
     public List<Aviso> listarHistoricoDoMorador(Long moradorId) {
-
         return avisoRepository.findByMoradorIdAndLidoTrue(moradorId);
     }
 
     @Override
     public void marcarComoLido(Long id) {
         Aviso aviso = avisoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Aviso não encontrado"));
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        "AVISO_NAO_ENCONTRADO",
+                        "Aviso não encontrado com o ID: " + id,
+                        "id"
+                ));
+
         aviso.setLido(true);
         avisoRepository.save(aviso);
     }
 
     @Override
     public List<Aviso> listarTodos() {
-
         return avisoRepository.findAll();
     }
 
     @Override
     public List<Aviso> buscarPorMorador(Long moradorId) {
+        moradorService.buscarPorId(moradorId);
 
         List<Aviso> pessoais = avisoRepository.findByMoradorId(moradorId);
         List<Aviso> gerais = avisoRepository.findByMoradorIsNull();
@@ -111,13 +115,21 @@ public class AvisoServiceImpl implements AvisoService {
     @Override
     public Aviso buscarPorId(Long id) {
         return avisoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Aviso não encontrado"));
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        "AVISO_NAO_ENCONTRADO",
+                        "Aviso não encontrado.",
+                        "id"
+                ));
     }
 
     @Override
     public void deletar(Long id) {
         if (!avisoRepository.existsById(id)) {
-            throw new RuntimeException("Aviso não encontrado para deletar");
+            throw new RegraDeNegocioException(
+                    "AVISO_NAO_ENCONTRADO",
+                    "Não é possível deletar. Aviso não encontrado.",
+                    "id"
+            );
         }
         avisoRepository.deleteById(id);
     }

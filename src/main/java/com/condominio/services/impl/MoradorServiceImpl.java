@@ -1,5 +1,6 @@
 package com.condominio.services.impl;
 
+import com.condominio.infra.exception.RegraDeNegocioException; // Importante
 import com.condominio.models.Apartamento;
 import com.condominio.models.Morador;
 import com.condominio.models.Role;
@@ -19,23 +20,39 @@ import java.util.List;
 @Service
 public class MoradorServiceImpl implements MoradorService {
 
-    @Autowired
-    private MoradorRepository moradorRepository;
-
-    @Autowired
-    private ApartamentoRepository apartamentoRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    @Autowired private MoradorRepository moradorRepository;
+    @Autowired private ApartamentoRepository apartamentoRepository;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private UsuarioRepository usuarioRepository;
 
     @Override
     @Transactional
     public Morador salvar(Morador morador) {
 
+        // 1. Validar CPF Duplicado
+        if (moradorRepository.findByCpf(morador.getCpf()).isPresent()) {
+            throw new RegraDeNegocioException(
+                    "CPF_DUPLICADO",
+                    "Este CPF já está em uso por outro morador.",
+                    "cpf"
+            );
+        }
+
+
+        if (morador.getUsuario() != null && usuarioRepository.findByEmail(morador.getUsuario().getEmail()) != null) {
+            throw new RegraDeNegocioException(
+                    "EMAIL_DUPLICADO",
+                    "Este e-mail já está cadastrado no sistema.",
+                    "usuario.email"
+            );
+        }
+
         if (morador.getApartamento() == null) {
-            throw new RuntimeException("Erro: É obrigatório vincular um apartamento ao morador.");
+            throw new RegraDeNegocioException(
+                    "APARTAMENTO_OBRIGATORIO",
+                    "É obrigatório vincular um apartamento ao morador.",
+                    "apartamento"
+            );
         }
 
 
@@ -43,8 +60,15 @@ public class MoradorServiceImpl implements MoradorService {
         boolean jaExisteMorador = moradorRepository.existsByApartamentoId(aptId);
 
         if (jaExisteMorador) {
-            throw new RuntimeException("BLOQUEADO: O Apartamento " + morador.getApartamento().getNumero() +
-                    " já possui um morador cadastrado. Operação cancelada.");
+
+            String numeroApt = apartamentoRepository.findById(aptId)
+                    .map(Apartamento::getNumero).orElse("?");
+
+            throw new RegraDeNegocioException(
+                    "APARTAMENTO_OCUPADO",
+                    "O Apartamento " + numeroApt + " já possui um morador cadastrado.",
+                    "apartamento.id"
+            );
         }
 
 
@@ -55,12 +79,12 @@ public class MoradorServiceImpl implements MoradorService {
             usuario.setStatus(StatusUsuario.ATIVO);
         }
 
-
         Apartamento ap = morador.getApartamento();
         ap.setOcupado(true);
         apartamentoRepository.save(ap);
 
         return moradorRepository.save(morador);
+
     }
 
     @Override
