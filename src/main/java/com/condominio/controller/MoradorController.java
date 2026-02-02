@@ -50,7 +50,6 @@ public class MoradorController {
         morador.setTelefone(dto.telefone());
         morador.setDataNascimento(dto.dataNascimento());
 
-
         Usuario usuario = new Usuario();
         usuario.setEmail(dto.email());
         String senhaPadrao = dto.cpf().replaceAll("\\D", "");
@@ -59,11 +58,9 @@ public class MoradorController {
         morador.setUsuario(usuario);
 
         if (dto.apartamentoId() != null) {
-            // 1. Verifica se já existe alguém neste apartamento
             if (moradorRepository.existsByApartamentoId(dto.apartamentoId())) {
                 throw new RuntimeException("Erro: Este apartamento já possui um morador cadastrado!");
             }
-
 
             Apartamento apartamento = apartamentoRepository.findById(dto.apartamentoId())
                     .orElseThrow(() -> new RuntimeException("Apartamento não encontrado"));
@@ -72,13 +69,11 @@ public class MoradorController {
             throw new RuntimeException("Erro: É obrigatório vincular um apartamento.");
         }
 
-
         moradorService.salvar(morador);
 
         var uri = uriBuilder.path("/moradores/{id}").buildAndExpand(morador.getId()).toUri();
         return ResponseEntity.created(uri).body(new MoradorResponseDTO(morador));
     }
-
 
     @GetMapping
     public ResponseEntity<List<MoradorResponseDTO>> listar() {
@@ -90,13 +85,9 @@ public class MoradorController {
         return ResponseEntity.ok(new MoradorResponseDTO(moradorService.buscarPorId(id)));
     }
 
-
-
-
     @PatchMapping("/senha")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> atualizarSenha(@AuthenticationPrincipal UserDetails userDetails, @RequestBody Map<String, String> payload) {
-
 
         Long usuarioId =((Usuario) userDetails).getId();
         Morador morador = moradorRepository.findByUsuarioId(usuarioId).orElseThrow(() ->new RuntimeException("Morador não encontrado"));
@@ -108,7 +99,6 @@ public class MoradorController {
             return ResponseEntity.noContent().build();
 
         } catch (IllegalArgumentException e) {
-            // Se a senha atual estiver errada, retornamos Erro 400 (Bad Request)
             return ResponseEntity.status(400).body("Dados inválidos");
         }
     }

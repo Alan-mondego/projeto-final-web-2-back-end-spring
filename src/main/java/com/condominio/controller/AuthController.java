@@ -60,8 +60,7 @@ public class AuthController {
                 usuario.getRole()
         ));
     }
-
-
+    
     @PostMapping("/esqueci-senha")
     public ResponseEntity<Void> esqueciSenha(@RequestBody @Valid EsqueciSenhaDTO dto) {
 

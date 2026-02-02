@@ -26,14 +26,12 @@ public class AvisoController {
         return ResponseEntity.created(uri).body(salvo);
     }
 
-
     @GetMapping("/ativos")
     public ResponseEntity<List<AvisoDTO>> listarAtivos(@RequestParam Long moradorId) {
 
         List<Aviso> lista = avisoService.listarAtivosDoMorador(moradorId);
         return ResponseEntity.ok(lista.stream().map(AvisoDTO::new).toList());
     }
-
 
     @GetMapping("/historico")
     public ResponseEntity<List<AvisoDTO>> listarHistorico(@RequestParam Long moradorId) {
@@ -46,8 +44,6 @@ public class AvisoController {
         avisoService.marcarComoLido(id);
         return ResponseEntity.noContent().build();
     }
-
-
 
     @GetMapping
     public ResponseEntity<List<Aviso>> listarTodos() {

@@ -43,7 +43,7 @@ buildNumber.properties
 .vscode/
 
 ### ===== Security (CRÍTICO) =====
-.env
+.env.properties
 .env.local
 .env.development
 .env.test

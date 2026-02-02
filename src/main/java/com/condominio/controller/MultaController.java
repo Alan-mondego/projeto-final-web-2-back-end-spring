@@ -61,15 +61,14 @@ public class MultaController {
     public ResponseEntity<Multa> registrarPagamento(@PathVariable Long id) {
         return ResponseEntity.ok(multaService.pagarMulta(id));
     }
-    
 
-@GetMapping("/exportar")
-public ResponseEntity<byte[]> exportarRelatorio() {
-    byte[] dados = multaService.exportarRelatorioMultas();
-    
-    return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=multas.csv")
-            .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
-            .body(dados);
-}
+    @GetMapping("/exportar")
+    public ResponseEntity<byte[]> exportarRelatorio() {
+        byte[] dados = multaService.exportarRelatorioMultas();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=multas.csv")
+                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+                .body(dados);
+    }
 }
