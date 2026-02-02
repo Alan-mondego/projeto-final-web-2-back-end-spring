@@ -31,26 +31,104 @@ O CondoGestão é um sistema web desenvolvido para facilitar a administração d
 - ✅ Alteração de senha
 
 ## 🏗️ Arquitetura do Projeto
-condominio/
-├── src/
-│ ├── main/java/com/condominio/
-│ │ ├── config/ # Configurações do Spring
-│ │ ├── controller/ # Controladores REST
-│ │ ├── dto/ # Data Transfer Objects
-│ │ ├── models/ # Entidades JPA
-│ │ │ └── repository/ # Repositórios Spring Data JPA
-│ │ └── services/ # Lógica de negócio
-│ │ └── impl/ # Implementações dos serviços
-│ └── main/resources/ # Arquivos de configuração
-├── target/ # Artefatos compilados
-└── frontend/ # Interface web (Node.js + EJS)
+```
+├── .mvn
+│   └── wrapper
+│       └── maven-wrapper.properties
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── com
+│   │   │       └── condominio
+│   │   │           ├── config
+│   │   │           │   ├── SecurityConfig.java
+│   │   │           │   ├── SecurityFilter.java
+│   │   │           │   ├── SendGridConfig.java
+│   │   │           │   └── TokenService.java
+│   │   │           ├── controller
+│   │   │           │   ├── ApartamentoController.java
+│   │   │           │   ├── AuthController.java
+│   │   │           │   ├── AvisoController.java
+│   │   │           │   ├── BlocoController.java
+│   │   │           │   ├── MoradorController.java
+│   │   │           │   ├── MultaController.java
+│   │   │           │   ├── PagamentoController.java
+│   │   │           │   └── SindicoController.java
+│   │   │           ├── dto
+│   │   │           │   ├── ApartamentoDTO.java
+│   │   │           │   ├── AuthenticationDTO.java
+│   │   │           │   ├── AvisoDTO.java
+│   │   │           │   ├── BlocoDTO.java
+│   │   │           │   ├── ErrorResponseDTO.java
+│   │   │           │   ├── EsqueciSenhaDTO.java
+│   │   │           │   ├── LoginResponseDTO.java
+│   │   │           │   ├── MoradorDTO.java
+│   │   │           │   ├── MoradorResponseDTO.java
+│   │   │           │   ├── MultaDTO.java
+│   │   │           │   ├── PagamentoDTO.java
+│   │   │           │   ├── SindicoDTO.java
+│   │   │           │   └── TokenDTO.java
+│   │   │           ├── infra
+│   │   │           │   └── exception
+│   │   │           │       ├── GlobalExceptionHandler.java
+│   │   │           │       └── RegraDeNegocioException.java
+│   │   │           ├── models
+│   │   │           │   ├── repository
+│   │   │           │   │   ├── ApartamentoRepository.java
+│   │   │           │   │   ├── AvisoRepository.java
+│   │   │           │   │   ├── BlocoRepository.java
+│   │   │           │   │   ├── MoradorRepository.java
+│   │   │           │   │   ├── MultaRepository.java
+│   │   │           │   │   ├── PagamentoRepository.java
+│   │   │           │   │   ├── SindicoRepository.java
+│   │   │           │   │   └── UsuarioRepository.java
+│   │   │           │   ├── Apartamento.java
+│   │   │           │   ├── Aviso.java
+│   │   │           │   ├── Bloco.java
+│   │   │           │   ├── Morador.java
+│   │   │           │   ├── Multa.java
+│   │   │           │   ├── Pagamento.java
+│   │   │           │   ├── Role.java
+│   │   │           │   ├── Sindico.java
+│   │   │           │   ├── StatusUsuario.java
+│   │   │           │   └── Usuario.java
+│   │   │           ├── services
+│   │   │           │   ├── impl
+│   │   │           │   │   ├── ApartamentoServiceImpl.java
+│   │   │           │   │   ├── AuthServiceImpl.java
+│   │   │           │   │   ├── AvisoServiceImpl.java
+│   │   │           │   │   ├── BlocoServiceImpl.java
+│   │   │           │   │   ├── EmailServiceImpl.java
+│   │   │           │   │   ├── MoradorServiceImpl.java
+│   │   │           │   │   ├── MultaServiceImpl.java
+│   │   │           │   │   ├── PagamentoServiceImpl.java
+│   │   │           │   │   ├── RelatorioServiceImpl.java
+│   │   │           │   │   └── SindicoServiceImpl.java
+│   │   │           │   ├── ApartamentoService.java
+│   │   │           │   ├── AuthService.java
+│   │   │           │   ├── AvisoService.java
+│   │   │           │   ├── BlocoService.java
+│   │   │           │   ├── EmailService.java
+│   │   │           │   ├── MoradorService.java
+│   │   │           │   ├── MultaService.java
+│   │   │           │   ├── PagamentoService.java
+│   │   │           │   ├── RelatorioService.java
+│   │   │           │   └── SindicoService.java
+│   │   │           └── CondominioApplication.java
+│   │   └── resources
+│   │       ├── static
+│   │       └── templates
+│   └── test
+│       └── java
+│           └── com
+│               └── condominio
+│                   └── CondominioApplicationTests.java
 
-text
 
 ## 🚀 Tecnologias Utilizadas
 
 ### Backend (Spring Boot 3.2+)
-- **Java 17+** - Linguagem principal
+- **Java 25** - Linguagem principal
 - **Spring Boot** - Framework principal
 - **Spring Security** - Autenticação e autorização
 - **Spring Data JPA** - Persistência de dados
@@ -58,12 +136,6 @@ text
 - **MySQL 8.0** - Banco de dados
 - **Maven** - Gerenciamento de dependências
 
-### Frontend
-- **Node.js** - Runtime JavaScript
-- **Express.js** - Framework web
-- **EJS** - Template engine
-- **CSS3** - Estilização
-- **JavaScript** - Interatividade
 
 ## 📦 Instalação e Configuração
 
